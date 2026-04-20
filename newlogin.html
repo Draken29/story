@@ -77,13 +77,57 @@
     const name = document.getElementById("name");
     const pass = document.getElementById("pass");
 
-    send.onclick = () => {
-      if(name.value.trim() === "maryam" && pass.value.trim() === "11"){
-    location.href = "newadmine.html";
-} else {
-    location.href = "newoffer.html";
-}
+    function getRegisteredUsers() {
+      const storedUsers = JSON.parse(localStorage.getItem("registeredUsers") || "[]");
 
+      if (storedUsers.length > 0) {
+        return storedUsers;
+      }
+
+      const legacyName = localStorage.getItem("na");
+      const legacyPassword = localStorage.getItem("password");
+      const legacyPhoto = localStorage.getItem("photo") || "1752598349930.png";
+
+      if (legacyName && legacyPassword) {
+        const legacyUsers = [{
+          name: legacyName,
+          password: legacyPassword,
+          photo: legacyPhoto
+        }];
+
+        localStorage.setItem("registeredUsers", JSON.stringify(legacyUsers));
+        return legacyUsers;
+      }
+
+      return [];
+    }
+
+    send.onclick = () => {
+      const trimmedName = name.value.trim();
+      const trimmedPassword = pass.value.trim();
+      const registeredUsers = getRegisteredUsers();
+      const matchedUser = registeredUsers.find((user) => user.name === trimmedName && user.password === trimmedPassword);
+
+      if (!trimmedName || !trimmedPassword) {
+        alert("Please enter name and password!");
+        return;
+      }
+
+      if (!matchedUser) {
+        alert("This account is not registered. Please sign up first.");
+        return;
+      }
+
+      localStorage.setItem("na", matchedUser.name);
+      localStorage.setItem("password", matchedUser.password);
+      localStorage.setItem("photo", matchedUser.photo || "1752598349930.png");
+      localStorage.setItem("loggedIn", "true");
+
+      if(trimmedName === "maryam" && trimmedPassword === "11"){
+        location.href = "newadmine.html";
+      } else {
+        location.href = "newoffer.html";
+      }
     }
   </script>
 </body>
